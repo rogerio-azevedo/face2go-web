@@ -122,6 +122,7 @@ export function CadastroWizard({ code }: { code: string }) {
         [preview, isVisitor],
     );
     const showLocalStep =
+        preview?.clientType === "condominium" ||
         isFieldVisible(fields.block) ||
         isFieldVisible(fields.unit) ||
         isFieldVisible(fields.room);
@@ -447,8 +448,6 @@ export function CadastroWizard({ code }: { code: string }) {
                         <CardTitle className="text-base">Seus dados</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-3">
-                        {preview?.clientType === 'condominium' && <div className="space-y-2 rounded-lg border p-3"><div className="flex items-center gap-3"><Checkbox id="is-visitor" checked={isVisitor} onCheckedChange={(value) => setIsVisitor(value === true)} /><Label htmlFor="is-visitor">Sou visitante desta unidade</Label></div>{isVisitor && <p className="text-muted-foreground text-sm">Selecione a unidade que você está visitando.{preview.enableVisitorApprove ? ' Após o envio, solicitaremos autorização aos adultos aprovados dessa unidade. O acesso depende da autorização e da aprovação do cadastro.' : ''}</p>}</div>}
-
                         <div className="space-y-1.5">
                             <Label htmlFor="nm">Nome completo</Label>
                             <Input
@@ -639,6 +638,30 @@ export function CadastroWizard({ code }: { code: string }) {
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-3">
+                        {preview?.clientType === "condominium" ? (
+                            <div className="space-y-2 rounded-lg border p-3">
+                                <div className="flex items-center gap-3">
+                                    <Checkbox
+                                        id="is-visitor"
+                                        checked={isVisitor}
+                                        onCheckedChange={(value) =>
+                                            setIsVisitor(value === true)
+                                        }
+                                    />
+                                    <Label htmlFor="is-visitor">
+                                        Sou visitante desta unidade
+                                    </Label>
+                                </div>
+                                {isVisitor ? (
+                                    <p className="text-muted-foreground text-sm">
+                                        Selecione a unidade que você está visitando.
+                                        {preview.enableVisitorApprove
+                                            ? " Após o envio, solicitaremos autorização aos adultos aprovados dessa unidade. O acesso depende da autorização e da aprovação do cadastro."
+                                            : ""}
+                                    </p>
+                                ) : null}
+                            </div>
+                        ) : null}
                         {isFieldVisible(fields.block) ||
                         isFieldVisible(fields.unit) ? (
                             <BlockUnitSelects
