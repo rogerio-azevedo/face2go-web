@@ -335,7 +335,8 @@ export function ReadersTable({
                                     {canManage ? (
                                         <TableCell className="text-center">
                                             {(row.brand === "intelbras" ||
-                                                row.brand === "hikvision") ? (
+                                                row.brand === "hikvision" ||
+                                                row.brand === "controlid") ? (
                                                 <Button
                                                     nativeButton={false}
                                                     render={

@@ -68,7 +68,8 @@ function toCreateApiBody(data: ReaderFormPayload) {
             : null,
         restrictMinors: data.ageRestrictionEnabled,
         connectionMode: data.connectionMode,
-        autoRegisterDeviceId: "",
+        autoRegisterDeviceId:
+            data.brand === "controlid" ? data.autoRegisterDeviceId : "",
     };
     if (data.direction !== "") {
         body.direction = data.direction;
@@ -101,6 +102,9 @@ function toUpdateApiBody(
             : null,
         restrictMinors: data.ageRestrictionEnabled,
         connectionMode: data.connectionMode,
+        ...(data.brand === "controlid"
+            ? { autoRegisterDeviceId: data.autoRegisterDeviceId }
+            : {}),
     };
     if (data.password.length > 0 && data.password !== revealedPassword) {
         body.password = data.password;
@@ -134,6 +138,9 @@ export function ReaderForm({
     const [createdReaderId, setCreatedReaderId] = useState<string | null>(
         null,
     );
+    const [createdSetup, setCreatedSetup] = useState<
+        ReaderListRow["controlIdSetup"] | null
+    >(null);
     const createdReaderIdRef = useRef<string | null>(null);
 
     const defaultClientId = clients[0]?.id ?? "";
@@ -207,13 +214,16 @@ export function ReaderForm({
     });
     const isIntelbras = brand === "intelbras";
     const isHikvision = brand === "hikvision";
-    const showsConnectionMode = isIntelbras || isHikvision;
+    const isControlId = brand === "controlid";
+    const showsConnectionMode = isIntelbras || isHikvision || isControlId;
+    const controlIdSetup = reader?.controlIdSetup ?? createdSetup ?? undefined;
 
     useEffect(() => {
         deferInEffect(() => {
             if (!open) {
                 createdReaderIdRef.current = null;
                 setCreatedReaderId(null);
+                setCreatedSetup(null);
                 return;
             }
             if (createdReaderIdRef.current) return;
@@ -280,8 +290,11 @@ export function ReaderForm({
                 if (data.connectionMode === "auto_register") {
                     createdReaderIdRef.current = result.id;
                     setCreatedReaderId(result.id);
+                    setCreatedSetup(result.controlIdSetup ?? null);
                     toast.success(
-                        "Leitor cadastrado. Copie o ID e cole no aparelho.",
+                        data.brand === "controlid"
+                            ? "Leitor cadastrado. Configure o Push no equipamento."
+                            : "Leitor cadastrado. Copie o ID e cole no aparelho.",
                     );
                     await provisionAfterPersist(result.id, {
                         quietWithoutGateway: true,
@@ -498,12 +511,53 @@ export function ReaderForm({
                                         >
                                             {READER_CONNECTION_MODES.map((mode) => (
                                                 <option key={mode} value={mode}>
-                                                    {READER_CONNECTION_MODE_LABELS[mode]}
+                                                    {isControlId &&
+                                                    mode === "auto_register"
+                                                        ? "Push (sem abrir portas)"
+                                                        : READER_CONNECTION_MODE_LABELS[mode]}
                                                 </option>
                                             ))}
                                         </select>
                                     </div>
-                                    {connectionMode === "auto_register" ? (
+                                    {connectionMode === "auto_register" && isControlId ? (
+                                        <div className="min-w-0 space-y-2">
+                                            <Label
+                                                htmlFor="reader-controlid-device"
+                                                className={fieldLabel}
+                                            >
+                                                ID do equipamento
+                                            </Label>
+                                            <Input
+                                                id="reader-controlid-device"
+                                                inputMode="numeric"
+                                                placeholder="device_id do leitor"
+                                                className={cn(
+                                                    "bg-card h-10 px-3 font-mono",
+                                                    controlClass,
+                                                )}
+                                                {...register("autoRegisterDeviceId")}
+                                            />
+                                            <p className="text-muted-foreground text-xs">
+                                                No leitor, copie o device_id das
+                                                informações do sistema. Em Push,
+                                                aponte o servidor para{" "}
+                                                <span className="font-mono">
+                                                    {controlIdSetup?.pushRemoteAddress ||
+                                                        "host:porta da API"}
+                                                </span>
+                                                . O equipamento consulta{" "}
+                                                <span className="font-mono">/push</span>{" "}
+                                                nesse host. Período sugerido: 5
+                                                segundos. Não é preciso abrir
+                                                portas.
+                                            </p>
+                                            {controlIdSetup?.monitorError ? (
+                                                <p className="text-destructive text-xs">
+                                                    {controlIdSetup.monitorError}
+                                                </p>
+                                            ) : null}
+                                        </div>
+                                    ) : connectionMode === "auto_register" ? (
                                         <div className="min-w-0 space-y-2">
                                             <Label
                                                 htmlFor="reader-autoreg-id"
@@ -556,6 +610,20 @@ export function ReaderForm({
                                                 </p>
                                             ) : null}
                                         </div>
+                                    ) : null}
+                                    {isControlId && connectionMode !== "auto_register" ? (
+                                        <p className="text-muted-foreground text-xs">
+                                            Ao salvar, o servidor configura o
+                                            Monitor neste leitor. O equipamento
+                                            precisa alcançar a API
+                                            {controlIdSetup?.monitorHostname
+                                                ? ` (${controlIdSetup.monitorHostname}:${controlIdSetup.monitorPort}/${controlIdSetup.monitorPath})`
+                                                : ""}
+                                            .
+                                            {controlIdSetup?.monitorError
+                                                ? ` ${controlIdSetup.monitorError}`
+                                                : ""}
+                                        </p>
                                     ) : null}
                                 </>
                             ) : null}

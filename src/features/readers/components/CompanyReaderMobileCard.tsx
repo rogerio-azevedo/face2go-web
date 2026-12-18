@@ -43,7 +43,9 @@ export function CompanyReaderMobileCard({
     const brand =
         READER_BRAND_LABELS[reader.brand as ReaderBrandSlug] ?? reader.brand;
     const showUsers =
-        reader.brand === "intelbras" || reader.brand === "hikvision";
+        reader.brand === "intelbras" ||
+        reader.brand === "hikvision" ||
+        reader.brand === "controlid";
     const inactive = !reader.isActive;
 
     return (

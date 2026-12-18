@@ -1357,6 +1357,22 @@ export interface paths {
         patch: operations["ReadersController_setActive"];
         trace?: never;
     };
+    "/api/readers/{readerId}/isup-key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReaderIsupKeyController_reveal"];
+        put: operations["ReaderIsupKeyController_setKey"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/client/readers/monitor/status": {
         parameters: {
             query?: never;
@@ -5693,22 +5709,6 @@ export interface paths {
         patch: operations["EmergencyEventsController_resolve"];
         trace?: never;
     };
-    "/api/readers/{readerId}/isup-key": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["ReaderIsupKeyController_reveal"];
-        put: operations["ReaderIsupKeyController_setKey"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -6048,6 +6048,9 @@ export interface components {
         };
         PatchClientUserPasswordDto: {
             password: string;
+        };
+        SetReaderIsupKeyDto: {
+            key?: string;
         };
         BatchDeleteDeviceUsersDto: {
             userIds: string[];
@@ -6507,9 +6510,6 @@ export interface components {
         };
         ResolveEmergencyEventDto: {
             note?: string;
-        };
-        SetReaderIsupKeyDto: {
-            key?: string;
         };
     };
     responses: never;
@@ -8533,6 +8533,57 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    ReaderIsupKeyController_reveal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                readerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        key: string | null;
+                    };
+                };
+            };
+        };
+    };
+    ReaderIsupKeyController_setKey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                readerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetReaderIsupKeyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        key: string;
+                        reconnectRequested: boolean | null;
+                    };
+                };
             };
         };
     };
@@ -14746,57 +14797,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-        };
-    };
-    ReaderIsupKeyController_reveal: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                readerId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        key: string | null;
-                    };
-                };
-            };
-        };
-    };
-    ReaderIsupKeyController_setKey: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                readerId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SetReaderIsupKeyDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        key: string;
-                        reconnectRequested: boolean | null;
-                    };
-                };
             };
         };
     };

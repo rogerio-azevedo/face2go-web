@@ -7,7 +7,10 @@ import {
     nestErrorMessage,
     parseResponseJson,
 } from '@/lib/api-fetch';
-import type { ReadersMonitorStatusResponse } from '@/types/domain';
+import type {
+    ReaderListRow,
+    ReadersMonitorStatusResponse,
+} from '@/types/domain';
 import {
     createReaderSchema,
     updateReaderSchema,
@@ -24,7 +27,14 @@ function zodFirstMessage(error: unknown): string {
 
 export async function createReaderAction(
     input: unknown,
-): Promise<{ success: true; id: string } | { error: string }> {
+): Promise<
+    | {
+          success: true;
+          id: string;
+          controlIdSetup?: ReaderListRow['controlIdSetup'];
+      }
+    | { error: string }
+> {
     try {
         const parsed = createReaderSchema.safeParse(input);
         if (!parsed.success) {
@@ -41,12 +51,19 @@ export async function createReaderAction(
             return { error: nestErrorMessage(data) };
         }
 
-        const created = (await parseResponseJson(res)) as { id?: string };
+        const created = (await parseResponseJson(res)) as {
+            id?: string;
+            controlIdSetup?: ReaderListRow['controlIdSetup'];
+        };
         revalidatePath('/company/leitores');
         if (!created.id) {
             return { error: 'Leitor criado sem id.' };
         }
-        return { success: true, id: created.id };
+        return {
+            success: true,
+            id: created.id,
+            controlIdSetup: created.controlIdSetup,
+        };
     } catch {
         return { error: 'Sem permissão.' };
     }
@@ -288,7 +305,11 @@ export type DeviceUsersBatchDeleteResult = {
 };
 
 export type DeviceUsersWipeAllResult = {
-    strategy: "hikvision-all" | "hikvision-fallback" | "intelbras-batch";
+    strategy:
+        | "hikvision-all"
+        | "hikvision-fallback"
+        | "intelbras-batch"
+        | "controlid-all";
     deleted: number;
     failed: { userId: string; error: string }[];
 };

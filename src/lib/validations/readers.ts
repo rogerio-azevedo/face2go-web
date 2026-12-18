@@ -29,7 +29,7 @@ const optionalTrimmed = z
         return t === "" ? undefined : t;
     });
 
-export const READER_BRANDS = ["intelbras", "hikvision"] as const;
+export const READER_BRANDS = ["intelbras", "hikvision", "controlid"] as const;
 export type ReaderBrandSlug = (typeof READER_BRANDS)[number];
 
 export const READER_DIRECTIONS = ["in", "out"] as const;
@@ -48,6 +48,7 @@ export type ReaderDirectionSlug = (typeof READER_DIRECTIONS)[number];
 export const READER_BRAND_LABELS: Record<ReaderBrandSlug, string> = {
     intelbras: "Intelbras",
     hikvision: "Hikvision",
+    controlid: "Control iD",
 };
 
 export const READER_DIRECTION_LABELS: Record<ReaderDirectionSlug, string> = {

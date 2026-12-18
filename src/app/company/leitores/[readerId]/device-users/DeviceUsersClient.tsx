@@ -203,7 +203,8 @@ export default function DeviceUsersClient({
                     ? ` Falha em ${res.data.failed.length} usuário(s).`
                     : "";
             toast.success(
-                res.data.strategy === "hikvision-all"
+                res.data.strategy === "hikvision-all" ||
+                res.data.strategy === "controlid-all"
                     ? `Todos os usuários foram apagados neste leitor.${extra}`
                     : `${res.data.deleted} usuário(s) apagado(s) neste leitor.${extra}`,
             );

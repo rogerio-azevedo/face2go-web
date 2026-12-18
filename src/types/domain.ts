@@ -91,7 +91,7 @@ export type IenhSyncResult = {
     durationMs: number;
 };
 
-export type ReaderBrand = 'intelbras' | 'hikvision';
+export type ReaderBrand = 'intelbras' | 'hikvision' | 'controlid';
 
 export type ReaderDirection = 'in' | 'out';
 
@@ -134,6 +134,13 @@ export type ReaderListRow = {
     agePolicyAppliedAt: string | null;
     connectionMode?: 'direct' | 'auto_register';
     autoRegisterDeviceId?: string | null;
+    controlIdSetup?: {
+        pushRemoteAddress: string;
+        monitorHostname: string;
+        monitorPort: string;
+        monitorPath: string;
+        monitorError: string | null;
+    };
     lastSeenAt: string | null;
     doorHoldOpen?: boolean;
     doorHoldOpenedAt?: string | null;
