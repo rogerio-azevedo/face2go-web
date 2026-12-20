@@ -14,6 +14,25 @@ const nextConfig: NextConfig = {
     images: {
         unoptimized: true,
     },
+    async redirects() {
+        return [
+            {
+                source: "/cadastro/:path*",
+                destination: "https://app.face2go.com.br/cadastro/:path*",
+                permanent: false,
+            },
+            {
+                source: "/autorizar-menor/:path*",
+                destination: "https://app.face2go.com.br/autorizar-menor/:path*",
+                permanent: false,
+            },
+            {
+                source: "/autorizar-visitante/:path*",
+                destination: "https://app.face2go.com.br/autorizar-visitante/:path*",
+                permanent: false,
+            },
+        ];
+    },
 };
 
 export default nextConfig;
